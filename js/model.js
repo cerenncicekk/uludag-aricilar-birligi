@@ -160,3 +160,140 @@ function modelEgitVeTahminEt(veriListesi, egitimVerisi = null) {
     };
   });
 }
+function riskliKovanlariSirala(tahminListesi) {
+  return [...tahminListesi].sort((a, b) => {
+    if (b.riskYuzdesi !== a.riskYuzdesi) {
+      return b.riskYuzdesi - a.riskYuzdesi;
+    }
+    return b.olasilik - a.olasilik;
+  });
+}
+
+function metrikleriHesapla(tahminListesi) {
+  let tp = 0;
+  let fp = 0;
+  let fn = 0;
+
+  tahminListesi.forEach((kayit) => {
+    if (kayit.hasta !== 0 && kayit.hasta !== 1) return;
+
+    const tahmin =
+      kayit.tahmin !== undefined ? kayit.tahmin : kayit.riskYuzdesi >= 50 ? 1 : 0;
+
+    if (kayit.hasta === 1 && tahmin === 1) tp++;
+    else if (kayit.hasta === 0 && tahmin === 1) fp++;
+    else if (kayit.hasta === 1 && tahmin === 0) fn++;
+  });
+
+  const recall = tp + fn > 0 ? Number(((tp / (tp + fn)) * 100).toFixed(1)) : 0;
+  const precision = tp + fp > 0 ? Number(((tp / (tp + fp)) * 100).toFixed(1)) : 0;
+
+  return {
+    recall,
+    precision,
+    detay: { tp, fp, fn },
+  };
+}
+
+let referansEgitimVerisi = null;
+
+function arayuzuGuncelle(siraliListe, metrikler) {
+  const tabloGovde = document.getElementById("risk-tablosu-govde");
+  const recallAlani = document.getElementById("recall-degeri");
+  const precisionAlani = document.getElementById("precision-degeri");
+
+  if (recallAlani) {
+    recallAlani.textContent = `%${metrikler.recall}`;
+  }
+
+  if (precisionAlani) {
+    precisionAlani.textContent = `%${metrikler.precision}`;
+  }
+
+  if (tabloGovde) {
+    tabloGovde.innerHTML = "";
+
+    siraliListe.forEach((kayit, indeks) => {
+      const tr = document.createElement("tr");
+
+      let durumEtiketi = "Düşük Risk";
+      let durumSinifi = "risk-dusuk";
+      if (kayit.riskYuzdesi >= 70) {
+        durumEtiketi = "Yüksek Risk";
+        durumSinifi = "risk-yuksek";
+      } else if (kayit.riskYuzdesi >= 50) {
+        durumEtiketi = "Orta Risk";
+        durumSinifi = "risk-orta";
+      }
+
+      tr.className = durumSinifi;
+      tr.innerHTML = `
+        <td>${indeks + 1}</td>
+        <td><strong>${kayit.kovan}</strong></td>
+        <td>${kayit.tarih}</td>
+        <td>${kayit.agirlik_kg.toFixed(1)} kg</td>
+        <td>${kayit.ic_c.toFixed(1)} °C</td>
+        <td>%${kayit.nem}</td>
+        <td><strong>%${kayit.riskYuzdesi}</strong></td>
+        <td>${durumEtiketi}</td>
+      `;
+      tabloGovde.appendChild(tr);
+    });
+  }
+}
+
+function veriyiIsleVeGoster(hamVeriListesi, ilkYuklemeMi = false) {
+  if (ilkYuklemeMi) {
+    referansEgitimVerisi = hamVeriListesi;
+  }
+
+  const etiketliSayisi = hamVeriListesi.filter(
+    (d) => d.hasta === 0 || d.hasta === 1
+  ).length;
+
+  const tahminler =
+    etiketliSayisi > 0
+      ? modelEgitVeTahminEt(hamVeriListesi)
+      : modelEgitVeTahminEt(hamVeriListesi, referansEgitimVerisi);
+
+  const siraliListe = riskliKovanlariSirala(tahminler);
+  const metrikler = metrikleriHesapla(siraliListe);
+
+  arayuzuGuncelle(siraliListe, metrikler);
+}
+
+async function varsayilanVeriyiYukle() {
+  try {
+    const yanit = await fetch("data/kovan_verisi.csv");
+    if (!yanit.ok) {
+      throw new Error(`CSV yüklenemedi (HTTP ${yanit.status})`);
+    }
+    const csvMetni = await yanit.text();
+    const veriListesi = csvParcala(csvMetni);
+    veriyiIsleVeGoster(veriListesi, true);
+  } catch (hata) {
+    console.error("Veri yükleme hatası:", hata);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  varsayilanVeriyiYukle();
+
+  const csvInput = document.getElementById("csv-yukle-input");
+  if (csvInput) {
+    csvInput.addEventListener("change", (olay) => {
+      const dosya = olay.target.files && olay.target.files[0];
+      if (!dosya) return;
+
+      const okuyucu = new FileReader();
+      okuyucu.onload = (e) => {
+        const csvMetni = e.target.result;
+        const yeniVeri = csvParcala(csvMetni);
+        if (yeniVeri.length > 0) {
+          veriyiIsleVeGoster(yeniVeri, false);
+        }
+      };
+      okuyucu.readAsText(dosya, "UTF-8");
+    });
+  }
+});
