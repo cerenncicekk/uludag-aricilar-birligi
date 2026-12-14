@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uludağ Arıcılar Birliği | Kovan Hastalık Riski Tahmin Sistemi</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="ust-baslik">
+    <div class="konteyner baslik-icerik">
+      <div>
+        <span class="birlik-etiket">ULUDAĞ ARICILAR BİRLİĞİ • ERKEN UYARI SİSTEMİ</span>
+        <h1>Kovan Hastalık Riski Tahmin ve Önceliklendirme Paneli</h1>
+        <p class="alt-aciklama">
+          Kovan içi ağırlık, sıcaklık ve nem sensör verilerini analiz ederek hastalık riski taşıyan kovanları öncelik sırasına göre listeler.
+        </p>
+      </div>
+      <div class="baskan-bilgi">
+        <strong>Birlik Yönetimi Paneli</strong>
+        <span>Aktif Veri Seti: 1.200 Kovan Kaydı</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="konteyner">
+    <!-- Metrikler ve Veri Yükleme Kartları -->
+    <section class="ust-panel-grid">
+      <div class="kart metrik-kart">
+        <div class="kart-ust">
+          <h3>Duyarlılık (Recall)</h3>
+          <span class="rozet rozet-yesil">Kritik Metrik</span>
+        </div>
+        <div id="recall-degeri" class="metrik-sayi">Hesaplanıyor...</div>
+        <p class="metrik-not">
+          Gerçekte hasta olan kovanların yakalanma oranı. Arıcılıkta hasta kovanı gözden kaçırmamak için en yüksek öncelikli göstergedir.
+        </p>
+      </div>
+
+      <div class="kart metrik-kart">
+        <div class="kart-ust">
+          <h3>Kesinlik (Precision)</h3>
+          <span class="rozet rozet-sari">Model Doğruluğu</span>
+        </div>
+        <div id="precision-degeri" class="metrik-sayi">Hesaplanıyor...</div>
+        <p class="metrik-not">
+          Sistemin "Yüksek/Orta Riskli" olarak işaretlediği kovanların gerçekten hasta çıkma tutarlılığını gösterir.
+        </p>
+      </div>
+
+      <div class="kart yukleme-kart">
+        <h3>Yeni Sensör Verisi Yükle (CSV)</h3>
+        <p class="metrik-not">
+          Kendi arılığınıza ait <code>kovan, tarih, agirlik_kg, ic_c, nem</code> sütunlarını içeren CSV dosyasını seçerek anında risk analizi yapın.
+        </p>
+        <label for="csv-yukle-input" class="dosya-buton">
+          CSV Dosyası Seç ve Analiz Et
+        </label>
+        <input type="file" id="csv-yukle-input" accept=".csv" />
+      </div>
+    </section>
+
+    <!-- Dengesiz Veri Teknik Bilgilendirme Kutusu -->
+    <section class="bilgi-kutusu">
+      <strong>Neden Doğruluk (Accuracy) Yerine Recall ve Precision Kullanıyoruz?</strong>
+      <p>
+        1.200 kovan kaydının yalnızca 40'ında (%3,3) hastalık görüldüğü için dengesiz veri yapısı mevcuttur. Standart modeller tüm kovanlara "sağlıklı" diyerek %96,7 doğruluk gösterebilir ancak hasta kovanların tamamını kaçırır. Sistemimiz sınıf ağırlıklı lojistik regresyon kullanarak hasta kovanları yakalamaya (Recall) odaklanır.
+      </p>
+    </section>
+
+    <!-- Sıralı Risk Tablosu -->
+    <section class="kart tablo-bolumu">
+      <div class="tablo-baslik">
+        <div>
+          <h2>Kovan Hastalık Risk Sıralaması</h2>
+          <p class="metrik-not">Kovanlar en yüksek hastalık risk yüzdesinden en düşüğe doğru otomatik sıralanmıştır.</p>
+        </div>
+        <div class="renk-aciklama">
+          <span class="durum-nokta yuksek"></span> Yüksek Risk (%70+)
+          <span class="durum-nokta orta"></span> Orta Risk (%50-69)
+          <span class="durum-nokta dusuk"></span> Düşük Risk (&lt;%50)
+        </div>
+      </div>
+
+      <div class="tablo-kapsayici">
+        <table>
+          <thead>
+            <tr>
+              <th>Sıra</th>
+              <th>Kovan No</th>
+              <th>Tarih</th>
+              <th>Ağırlık</th>
+              <th>İç Sıcaklık</th>
+              <th>Nem</th>
+              <th>Hastalık Riski</th>
+              <th>Durum / Müdahale</th>
+            </tr>
+          </thead>
+          <tbody id="risk-tablosu-govde">
+            <tr>
+              <td colspan="8" style="text-align:center; padding: 24px;">Veriler analiz ediliyor, lütfen bekleyin...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt-bilgi">
+    <div class="konteyner">
+      Uludağ Arıcılar Birliği • Akıllı Kovan İzleme ve Hastalık Erken Uyarı Prototipi
+    </div>
+  </footer>
+
+  <script src="js/model.js"></script>
+</body>
+</html>
