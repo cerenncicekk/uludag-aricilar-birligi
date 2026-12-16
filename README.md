@@ -32,7 +32,7 @@ Bu uygulamayı **Uludağ Arıcılar Birliği** yönetimi ve sahada çalışan ar
 ---
 
 
-## Yapay Zeka (Gemini) Kullanımı ve Süreç İzleme (Hafta 12)
+## Yapay Zeka (Gemini) Kullanımı ve Süreç İzleme 
 
 Projeyi geliştirirken kod yazımı, hata çözümleri ve arayüz düzenlemeleri için yapay zeka asistanı olarak **Gemini**'den faydalandık. Gemini'nin ürettiği kodları doğrudan kopyalamak yerine önce inceledik, test ettik ve projemize uymayan önerilerini eledik.
 
