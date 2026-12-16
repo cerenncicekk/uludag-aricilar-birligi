@@ -7,7 +7,7 @@ Arıcıların kovan içi sensör verilerini (ağırlık, iç sıcaklık, nem) an
 
 ---
 
-## Proje Önerisi (Hafta 11)
+
 
 ### 1. Kim İçin?
 Bu sistem, **Uludağ Arıcılar Birliği** yönetimi ve birliğe bağlı arıcılar için geliştirilmektedir. Saha ekiplerinin ve arıcıların yüzlerce kovan arasından hastalık belirtisi gösterenleri erken aşamada tespit edip öncelikli müdahale etmesini hedefler.
