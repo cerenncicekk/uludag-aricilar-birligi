@@ -18,7 +18,7 @@
       </div>
       <div class="baskan-bilgi">
         <strong>Birlik Yönetimi Paneli</strong>
-        <span>Aktif Veri Seti: 1.200 Kovan Kaydı</span>
+        <span id="aktif-kayit-bilgisi">Aktif Veri Seti: Yükleniyor...</span>
       </div>
     </div>
   </header>
@@ -53,10 +53,35 @@
         <p class="metrik-not">
           Kendi arılığınıza ait <code>kovan, tarih, agirlik_kg, ic_c, nem</code> sütunlarını içeren CSV dosyasını seçerek anında risk analizi yapın.
         </p>
-        <label for="csv-yukle-input" class="dosya-buton">
-          CSV Dosyası Seç ve Analiz Et
-        </label>
+        <div class="buton-grubu">
+          <label for="csv-yukle-input" class="dosya-buton">
+            CSV Yükle ve Analiz Et
+          </label>
+          <button type="button" id="rapor-indir-btn" class="ikincil-buton">
+            Raporu İndir (CSV)
+          </button>
+        </div>
         <input type="file" id="csv-yukle-input" accept=".csv" />
+      </div>
+    </section>
+
+    <!-- Durum Özeti Sayaçları -->
+    <section class="ozet-serit">
+      <div class="ozet-kutu">
+        <span>Toplam Kovan</span>
+        <strong id="toplam-kovan-sayisi">0</strong>
+      </div>
+      <div class="ozet-kutu ozet-yuksek">
+        <span>Yüksek Risk (%70+)</span>
+        <strong id="yuksek-risk-sayisi">0</strong>
+      </div>
+      <div class="ozet-kutu ozet-orta">
+        <span>Orta Risk (%50-69)</span>
+        <strong id="orta-risk-sayisi">0</strong>
+      </div>
+      <div class="ozet-kutu ozet-dusuk">
+        <span>Düşük Risk (&lt;%50)</span>
+        <strong id="dusuk-risk-sayisi">0</strong>
       </div>
     </section>
 
@@ -75,10 +100,19 @@
           <h2>Kovan Hastalık Risk Sıralaması</h2>
           <p class="metrik-not">Kovanlar en yüksek hastalık risk yüzdesinden en düşüğe doğru otomatik sıralanmıştır.</p>
         </div>
-        <div class="renk-aciklama">
-          <span class="durum-nokta yuksek"></span> Yüksek Risk (%70+)
-          <span class="durum-nokta orta"></span> Orta Risk (%50-69)
-          <span class="durum-nokta dusuk"></span> Düşük Risk (&lt;%50)
+        <div class="filtre-araclari">
+          <input
+            type="text"
+            id="kovan-arama-input"
+            placeholder="Kovan No ara (örn: K-105)..."
+            aria-label="Kovan numarası ara"
+          />
+          <select id="risk-filtre-select" aria-label="Risk seviyesine göre filtrele">
+            <option value="tumu">Tüm Risk Seviyeleri</option>
+            <option value="yuksek">Sadece Yüksek Risk (%70+)</option>
+            <option value="orta">Sadece Orta Risk (%50-69)</option>
+            <option value="dusuk">Sadece Düşük Risk (&lt;%50)</option>
+          </select>
         </div>
       </div>
 
@@ -108,7 +142,7 @@
 
   <footer class="alt-bilgi">
     <div class="konteyner">
-      Uludağ Arıcılar Birliği • Akıllı Kovan İzleme ve Hastalık Erken Uyarı Prototipi
+      Uludağ Arıcılar Birliği • Akıllı Kovan İzleme ve Hastalık Erken Uyarı Sistemi
     </div>
   </footer>
 
