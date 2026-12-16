@@ -7,7 +7,7 @@ Arıcıların kovanlardan topladığı ağırlık, iç sıcaklık ve nem veriler
 
 ---
 
-## Proje Önerisi (Hafta 11)
+## Proje Önerisi 
 
 ### 1. Kim İçin?
 Bu uygulamayı **Uludağ Arıcılar Birliği** yönetimi ve sahada çalışan arıcılar için geliştirdik. Amacımız, arıcıların yüzlerce kovanı tek tek kontrol etmek yerine hastalık belirtisi gösteren riskli kovanları erkenden fark edip önce onlara müdahale etmesini sağlamak.
