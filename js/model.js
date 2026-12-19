@@ -47,6 +47,7 @@ function csvParcala(csvMetni) {
 
   return veriListesi;
 }
+
 function sigmoid(z) {
   if (z > 35) return 1;
   if (z < -35) return 0;
@@ -160,6 +161,7 @@ function modelEgitVeTahminEt(veriListesi, egitimVerisi = null) {
     };
   });
 }
+
 function riskliKovanlariSirala(tahminListesi) {
   return [...tahminListesi].sort((a, b) => {
     if (b.riskYuzdesi !== a.riskYuzdesi) {
@@ -196,9 +198,114 @@ function metrikleriHesapla(tahminListesi) {
 }
 
 let referansEgitimVerisi = null;
+let mevcutSiraliListe = [];
+
+function ozetKartlariniGuncelle(siraliListe) {
+  const toplam = siraliListe.length;
+  const yuksek = siraliListe.filter((k) => k.riskYuzdesi >= 70).length;
+  const orta = siraliListe.filter((k) => k.riskYuzdesi >= 50 && k.riskYuzdesi < 70).length;
+  const dusuk = siraliListe.filter((k) => k.riskYuzdesi < 50).length;
+
+  const toplamEl = document.getElementById("toplam-kovan-sayisi");
+  const yuksekEl = document.getElementById("yuksek-risk-sayisi");
+  const ortaEl = document.getElementById("orta-risk-sayisi");
+  const dusukEl = document.getElementById("dusuk-risk-sayisi");
+  const aktifBilgiEl = document.getElementById("aktif-kayit-bilgisi");
+
+  if (toplamEl) toplamEl.textContent = toplam;
+  if (yuksekEl) yuksekEl.textContent = yuksek;
+  if (ortaEl) ortaEl.textContent = orta;
+  if (dusukEl) dusukEl.textContent = dusuk;
+  if (aktifBilgiEl) aktifBilgiEl.textContent = `Aktif Veri Seti: ${toplam} Kovan Kaydı`;
+}
+
+function tabloyuCiz(liste) {
+  const tabloGovde = document.getElementById("risk-tablosu-govde");
+  if (!tabloGovde) return;
+
+  tabloGovde.innerHTML = "";
+
+  if (liste.length === 0) {
+    tabloGovde.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align:center; padding: 20px;">Arama veya filtre kriterine uygun kovan bulunamadı.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  liste.forEach((kayit, indeks) => {
+    const tr = document.createElement("tr");
+
+    let durumEtiketi = "Düşük Risk";
+    let durumSinifi = "risk-dusuk";
+    if (kayit.riskYuzdesi >= 70) {
+      durumEtiketi = "Yüksek Risk (Acil Kontrol)";
+      durumSinifi = "risk-yuksek";
+    } else if (kayit.riskYuzdesi >= 50) {
+      durumEtiketi = "Orta Risk (İzleme)";
+      durumSinifi = "risk-orta";
+    }
+
+    tr.className = durumSinifi;
+    tr.innerHTML = `
+      <td>${indeks + 1}</td>
+      <td><strong>${kayit.kovan}</strong></td>
+      <td>${kayit.tarih}</td>
+      <td>${kayit.agirlik_kg.toFixed(1)} kg</td>
+      <td>${kayit.ic_c.toFixed(1)} °C</td>
+      <td>%${kayit.nem}</td>
+      <td><strong>%${kayit.riskYuzdesi}</strong></td>
+      <td>${durumEtiketi}</td>
+    `;
+    tabloGovde.appendChild(tr);
+  });
+}
+
+function filtreleriUygula() {
+  const aramaInput = document.getElementById("kovan-arama-input");
+  const riskSelect = document.getElementById("risk-filtre-select");
+
+  const arananMetin = aramaInput ? aramaInput.value.trim().toLowerCase() : "";
+  const seciliRisk = riskSelect ? riskSelect.value : "tumu";
+
+  const filtrelenmis = mevcutSiraliListe.filter((kayit) => {
+    const kovanEslesiyor = kayit.kovan.toLowerCase().includes(arananMetin);
+    if (!kovanEslesiyor) return false;
+
+    if (seciliRisk === "yuksek") return kayit.riskYuzdesi >= 70;
+    if (seciliRisk === "orta") return kayit.riskYuzdesi >= 50 && kayit.riskYuzdesi < 70;
+    if (seciliRisk === "dusuk") return kayit.riskYuzdesi < 50;
+    return true;
+  });
+
+  tabloyuCiz(filtrelenmis);
+}
+
+function raporuCsvIndir() {
+  if (!mevcutSiraliListe || mevcutSiraliListe.length === 0) return;
+
+  const satirlar = [
+    "sira,kovan,tarih,agirlik_kg,ic_c,nem,risk_yuzdesi,durum",
+    ...mevcutSiraliListe.map((k, idx) => {
+      const durum =
+        k.riskYuzdesi >= 70 ? "Yuksek Risk" : k.riskYuzdesi >= 50 ? "Orta Risk" : "Dusuk Risk";
+      return `${idx + 1},${k.kovan},${k.tarih},${k.agirlik_kg},${k.ic_c},${k.nem},${k.riskYuzdesi},${durum}`;
+    }),
+  ];
+
+  const blob = new Blob(["\uFEFF" + satirlar.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "uludag_kovan_risk_raporu.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 function arayuzuGuncelle(siraliListe, metrikler) {
-  const tabloGovde = document.getElementById("risk-tablosu-govde");
+  mevcutSiraliListe = siraliListe;
+
   const recallAlani = document.getElementById("recall-degeri");
   const precisionAlani = document.getElementById("precision-degeri");
 
@@ -210,36 +317,8 @@ function arayuzuGuncelle(siraliListe, metrikler) {
     precisionAlani.textContent = `%${metrikler.precision}`;
   }
 
-  if (tabloGovde) {
-    tabloGovde.innerHTML = "";
-
-    siraliListe.forEach((kayit, indeks) => {
-      const tr = document.createElement("tr");
-
-      let durumEtiketi = "Düşük Risk";
-      let durumSinifi = "risk-dusuk";
-      if (kayit.riskYuzdesi >= 70) {
-        durumEtiketi = "Yüksek Risk";
-        durumSinifi = "risk-yuksek";
-      } else if (kayit.riskYuzdesi >= 50) {
-        durumEtiketi = "Orta Risk";
-        durumSinifi = "risk-orta";
-      }
-
-      tr.className = durumSinifi;
-      tr.innerHTML = `
-        <td>${indeks + 1}</td>
-        <td><strong>${kayit.kovan}</strong></td>
-        <td>${kayit.tarih}</td>
-        <td>${kayit.agirlik_kg.toFixed(1)} kg</td>
-        <td>${kayit.ic_c.toFixed(1)} °C</td>
-        <td>%${kayit.nem}</td>
-        <td><strong>%${kayit.riskYuzdesi}</strong></td>
-        <td>${durumEtiketi}</td>
-      `;
-      tabloGovde.appendChild(tr);
-    });
-  }
+  ozetKartlariniGuncelle(siraliListe);
+  filtreleriUygula();
 }
 
 function veriyiIsleVeGoster(hamVeriListesi, ilkYuklemeMi = false) {
@@ -295,5 +374,20 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       okuyucu.readAsText(dosya, "UTF-8");
     });
+  }
+
+  const aramaInput = document.getElementById("kovan-arama-input");
+  if (aramaInput) {
+    aramaInput.addEventListener("input", filtreleriUygula);
+  }
+
+  const riskSelect = document.getElementById("risk-filtre-select");
+  if (riskSelect) {
+    riskSelect.addEventListener("change", filtreleriUygula);
+  }
+
+  const raporBtn = document.getElementById("rapor-indir-btn");
+  if (raporBtn) {
+    raporBtn.addEventListener("click", raporuCsvIndir);
   }
 });
