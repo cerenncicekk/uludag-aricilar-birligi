@@ -391,3 +391,30 @@ document.addEventListener("DOMContentLoaded", () => {
     raporBtn.addEventListener("click", raporuCsvIndir);
   }
 });
+// 1. Dosya ve Sütun Doğrulama (Input Validation)
+function csvDosyasiniDogrula(dosya, basliklar) {
+    // Sadece .csv dosyalarına izin ver
+    if (!dosya.name.toLowerCase().endsWith('.csv')) {
+        alert('Güvenlik uyarısı: Lütfen sadece .csv uzantılı bir dosya yükleyin.');
+        return false;
+    }
+
+    // Zorunlu sütunların varlığını kontrol et
+    const zorunluSutunlar = ['kovan', 'tarih', 'agirlik_kg', 'ic_c', 'nem'];
+    const temizBasliklar = basliklar.map(b => b.trim().toLowerCase());
+    const eksikSutunlar = zorunluSutunlar.filter(s => !temizBasliklar.includes(s));
+
+    if (eksikSutunlar.length > 0) {
+        alert('Eksik sütun tespit edildi: ' + eksikSutunlar.join(', '));
+        return false;
+    }
+
+    return true;
+}
+
+// 2. Güvenli Tablo Satırı Oluşturma (XSS Koruması - innerHTML yerine textContent)
+function guvenliHucreOlustur(metin) {
+    const td = document.createElement('td');
+    td.textContent = String(metin ?? ''); // HTML/script enjeksiyonunu önler
+    return td;
+}
