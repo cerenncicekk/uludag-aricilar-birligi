@@ -58,3 +58,14 @@ Sisteme "Kovan Arama, Risk Filtreleme, Özet Sayaçlar ve CSV Rapor İndirme" ö
 - **Hazır CSS Kütüphanesi (Bootstrap/Tailwind) Kullanımını Reddettik:** Gemini ilk başta arayüz için dışarıdan hazır CSS kütüphanesi bağlamayı önerdi. Ancak hem sayfa yavaşlamasın hem de kendi seçtiğimiz orman yeşili ve bal sarısı tasarım bozulmasın diye bunu reddedip kendi CSS kodumuzu yazdık.
 - **Ana Ekranda Klasik Doğruluk (Accuracy) Gösterimini Reddettik:** Yapay zeka üstteki kartlara genel doğruluk (Accuracy) oranını eklemeyi önerdi. Veri setimiz dengesiz olduğu için %96,7 gibi yanıltıcı bir sonuç vereceğinden bu öneriyi reddettik; onun yerine arıcıların kendi verisini yükleyip rapor indirebileceği aksiyon kartını koyduk.
 - **Hazır Makine Öğrenmesi Kütüphanesi (TensorFlow.js) Önerisini Reddettik:** Tarayıcıyı gereksiz yere yoracağı ve projeyi karmaşıklaştıracağı için harici kütüphane önerisini kabul etmedik, doğrudan saf JavaScript ile yazdığımız lojistik regresyon modelini kullandık.
+
+
+## Etik ve Güvenlik
+
+- **Veri Gizliliği:** Uygulama gerçek arıcılara ait hiçbir kişisel veri (ad, telefon, TC kimlik, kesin GPS konumu) toplamaz. Yüklenen CSV dosyaları tamamen kullanıcının kendi tarayıcısında (yerel olarak) işlenir ve dış bir sunucuya gönderilmez.
+- **Gizli Bilgi / Şifre Güvenliği:** Depoda herhangi bir API anahtarı, şifre veya `.env` dosyası bulunmamaktadır.
+- **Girdi Doğrulama ve XSS Koruması:** Yüklenen dosyaların `.csv` uzantılı olması ve zorunlu sütunları (`kovan`, `tarih`, `agirlik_kg`, `ic_c`, `nem`) içermesi kontrol edilir. Tablo verileri DOM'a basılırken `innerHTML` yerine `textContent` kullanılarak XSS riskine karşı önlem alınmıştır.
+- **Etik Sınır ve Model Yanlılığı:** Sistem veteriner teşhisi koymaz, yalnızca karar destek ve önceliklendirme sağlar. Veri seti dengesiz olduğu (%3,3 hasta kovan) için standart doğruluk (`Accuracy`) metriği hasta kovanları gözden kaçırma riski yaratıyordu; bu nedenle `Recall` (Duyarlılık) ve `Precision` (Kesinlik) odaklı değerlendirme tercih edilmiştir.
+
+### Ajanın (Gemini) Bir Hatası ve Nasıl Yakaladık?
+Geliştirme sürecinde yapay zeka asistanı ilk aşamada performans göstergesi olarak klasik **Doğruluk (Accuracy)** metriğini öne çıkarmayı önerdi. Ancak veri setimizi incelediğimizde 1.200 kovanın yalnızca 40'ının (%3,3) hasta olduğunu fark ettik. Tüm kovanlara "sağlıklı" diyen bir model bile %96,7 doğruluk verebileceği için bu öneriyi reddedip **Recall (%100)** odaklı Sınıf Ağırlıklı Lojistik Regresyon yapısına geçtik.
